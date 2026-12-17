@@ -22,3 +22,4 @@ After pulling changes, press the reload icon on the extension card. Your data is
 
 ## License
 [MIT](LICENSE)
+The Barlow fonts in `src/fonts/` are under the [SIL Open Font License 1.1](src/fonts/OFL.txt).
