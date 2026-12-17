@@ -19,3 +19,6 @@ After pulling changes, press the reload icon on the extension card. Your data is
 
 ## Tests
 `npm test` (Node 20+, no dependencies).
+
+## License
+[MIT](LICENSE)

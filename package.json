@@ -5,5 +5,6 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "preview": "node preview/server.mjs"
-  }
+  },
+  "license": "MIT"
 }
