@@ -1,0 +1,40 @@
+body { width: 380px; background: var(--surface); }
+#app { padding: 14px 16px 12px; }
+
+/* Clock: the one loud thing. */
+.clock { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.digits { font-size: 46px; font-weight: 600; line-height: 0.95; letter-spacing: -0.01em; }
+.digits .sec { color: var(--steel-2); font-weight: 500; }
+.controls { display: flex; gap: 6px; padding-top: 4px; }
+.controls button { padding: 6px 14px; }
+.current { margin-top: 8px; font-size: 15px; font-weight: 500; }
+.state { margin-top: 2px; display: flex; align-items: center; gap: 6px; color: var(--steel); font-size: 13px; }
+
+hr { border: none; border-top: 1px solid var(--rule); margin: 12px 0; }
+
+/* Task list as a small table. */
+.thead, .trow { display: grid; grid-template-columns: 14px minmax(0, 1fr) 44px 44px 22px; align-items: center; column-gap: 6px; }
+.thead { color: var(--steel-2); font-size: 12px; padding: 0 0 4px; }
+.thead .n, .trow .n { text-align: right; }
+.trow { padding: 5px 0; border-radius: 3px; }
+.trow:hover { background: var(--hover); }
+.trow .name { cursor: pointer; }
+.trow.is-current .name { font-weight: 600; }
+.trow .n { color: var(--steel); }
+.trow.is-current .n { color: var(--ink); }
+.trow .sub { grid-column: 2 / -1; font-size: 12px; color: var(--steel-2); }
+.details { grid-column: 2 / -1; margin: 6px 0 4px; display: flex; flex-direction: column; gap: 4px; }
+.att { font-size: 12px; color: var(--steel); }
+.details .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.details .acts button { padding: 3px 10px; font-size: 13px; }
+.group { color: var(--steel-2); font-size: 12px; margin: 12px 0 4px; }
+
+.thistab { font-size: 12px; color: var(--steel); margin-top: 10px; display: flex; gap: 6px; align-items: baseline; }
+.thistab .t { color: var(--ink); }
+.newtask { display: flex; gap: 6px; margin-top: 8px; }
+.newtask input[type='text'] { flex: 1; min-width: 0; }
+
+footer { display: flex; gap: 14px; align-items: baseline; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 13px; }
+footer .backup { margin-left: auto; font-size: 12px; color: var(--steel-2); }
+.err { font-size: 13px; margin-top: 8px; }
+details summary { cursor: pointer; color: var(--steel-2); font-size: 12px; margin-top: 10px; }

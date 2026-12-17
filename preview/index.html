@@ -1,0 +1,305 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker · Preview</title>
+  <link rel="icon" href="/icons/icon32.png">
+  <link rel="stylesheet" href="/src/ui.css">
+  <style>
+    body { background: var(--paper); min-height: 100vh; }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--rule); }
+    .bar h1 { font-size: 14px; margin: 0; }
+    .tabs { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+    .tabs button { border: none; border-radius: 0; }
+    .tabs button.on { background: var(--ink); color: var(--surface); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--steel); }
+    .badge b { color: #fff; border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: 11px; min-width: 20px; text-align: center; }
+    .clock { font-family: inherit; font-size: 12px; color: var(--steel); }
+    .page { display: none; }
+    .page.on { display: block; }
+    #page-popup.on { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px; max-width: 1280px; margin: 0 auto; align-items: start; }
+    @media (max-width: 960px) { #page-popup.on { grid-template-columns: 1fr; } }
+    .popwrap { justify-self: start; }
+    .popcap { font-size: 11px; margin-bottom: 6px; }
+    .popup { background: var(--surface); border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.2), 0 10px 30px rgba(0,0,0,.2); overflow: hidden; width: 380px; }
+    .popup iframe { width: 380px; height: 300px; border: 0; display: block; }
+
+    .full iframe { width: 100%; height: calc(100vh - 50px); border: 0; display: block; }
+    .sim { display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
+    .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--steel-2); margin: 0 0 8px; }
+    .help { color: var(--steel-2); font-size: 12px; margin: 6px 0 0; }
+    .wins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .wins { grid-template-columns: 1fr; } }
+    .win { border: 2px solid var(--rule); border-radius: 8px; padding: 8px; }
+    .win.focused { border-color: var(--ink); }
+    .win .wt { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--steel); margin-bottom: 6px; }
+    .tab { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 12px; border: 1px solid transparent; }
+    .tab:hover { background: var(--paper); }
+    .tab.active { background: var(--hover); border-color: var(--rule); font-weight: 600; }
+    .tab .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .other { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .other button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+    .seg button { border: none; border-radius: 0; }
+    .seg button.on { background: var(--ink); color: var(--surface); }
+    .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 20; max-width: 320px; }
+    .toast { background: var(--ink); color: var(--surface); border-radius: 8px; padding: 10px 12px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; }
+    .toast b { display: block; margin-bottom: 2px; }
+  </style>
+  <script src="/preview/chrome-shim.js"></script>
+</head>
+<body>
+  <div class="bar">
+    <h1>Task Tracker preview</h1>
+    <div class="tabs">
+      <button data-page="popup">Popup + simulator</button>
+      <button data-page="stats">Stats</button>
+      <button data-page="options">Settings</button>
+    </div>
+    <span class="badge" id="badge" title="Toolbar badge"><b></b><span></span></span>
+    <div class="grow"></div>
+    <span class="clock" id="clock"></span>
+  </div>
+
+  <section class="page" id="page-popup">
+    <div class="sim">
+      <div class="card">
+        <h2>Simulated Chrome</h2>
+        <div class="wins" id="wins"></div>
+        <div class="other">
+          <button id="leave">Switch to Discord (leave Chrome)</button>
+          <span class="faint" id="focusInfo"></span>
+        </div>
+        <p class="help">Click a tab to focus its window and make it active. ✎ navigates the tab to a new URL, ✕ closes it.</p>
+      </div>
+      <div class="card">
+        <h2>Input / idle</h2>
+        <div class="row" style="flex-wrap:wrap">
+          <div class="seg" id="idle">
+            <button data-idle="active">Active</button>
+            <button data-idle="idle">Idle</button>
+            <button data-idle="locked">Locked</button>
+          </div>
+          <button id="away">Go away for 12 min</button>
+          <button id="sleep">Sleep laptop 20 min</button>
+          <button id="shortgap">Freeze 2 min</button>
+        </div>
+        <p class="help">“Go away” = idle, jump the clock forward, come back (should ask keep/drop). “Sleep” jumps the clock while “active” and lets the heartbeat notice the gap (within ~30s). “Freeze” is a short gap that counts as work but not active.</p>
+      </div>
+      <div class="card">
+        <h2>Browser &amp; data</h2>
+        <div class="btns">
+          <button id="shortcut">Press Alt+Shift+P</button>
+          <button id="restart">Restart Chrome</button>
+          <button id="demo" class="primary">Load 3 weeks of demo data</button>
+          <button id="reset" class="danger">Reset everything</button>
+        </div>
+        <p class="help">Restart gives every tab a new id, like a real restart, so attached tasks lose their tabs and you get reconnect suggestions. Demo data replaces your current data. Everything here is stored in this browser only.</p>
+      </div>
+    </div>
+    <div class="popwrap">
+      <div class="popcap faint">Popup · real size (380px wide, grows with content up to 600px)</div>
+      <div class="popup"><iframe id="popup" src="/src/popup/popup.html"></iframe></div>
+    </div>
+  </section>
+  <section class="page full" id="page-stats"><iframe id="stats"></iframe></section>
+  <section class="page full" id="page-options"><iframe id="options"></iframe></section>
+  <div class="toasts" id="toasts"></div>
+
+  <script type="module">
+    const sim = window.__sim;
+    await import('/src/background.js');
+    const $ = (id) => document.getElementById(id);
+    const { escapeHtml: esc } = await import('/src/lib/format.js');
+    const { envelope } = await import('/src/lib/backup.js');
+
+    // ---------- pages ----------
+    const SRC = { stats: '/src/stats/stats.html', options: '/src/options/options.html' };
+    function show(page) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.id === `page-${page}`));
+      document.querySelectorAll('[data-page]').forEach((b) => b.classList.toggle('on', b.dataset.page === page));
+      if (SRC[page]) $(page).src = SRC[page]; // reload so it's fresh, like opening a tab
+      else reloadPopup();
+      history.replaceState(null, '', `#${page}`);
+    }
+    document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => show(b.dataset.page)));
+    sim.hooks.openPage = show;
+
+    // popup: sized to content like Chrome (max 600px tall, scrolls inside), opens fresh each time
+    let reloadTimer;
+    function reloadPopup() {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => $('popup').contentWindow?.location.reload(), 350);
+    }
+    setInterval(() => {
+      const d = $('popup').contentDocument;
+      if (d?.body) $('popup').style.height = `${Math.min(600, Math.ceil(d.body.getBoundingClientRect().height))}px`;
+    }, 200);
+
+    // ---------- badge / clock / toasts ----------
+    sim.hooks.onBadge = (b) => {
+      $('badge').querySelector('b').textContent = b.text || ' ';
+      $('badge').querySelector('b').style.background = b.text ? b.color : 'var(--hover)';
+      $('badge').querySelector('span').textContent = b.title;
+    };
+    sim.hooks.onNotify = (o) => {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<b>${esc(o.title)}</b>${esc(o.message)}`;
+      t.onclick = () => { t.remove(); show('popup'); };
+      $('toasts').append(t);
+      setTimeout(() => t.remove(), 15000);
+    };
+    setInterval(() => {
+      const off = window.__clock.offset;
+      $('clock').textContent = `${new Date(Date.now()).toLocaleString()}${off ? ` (clock +${Math.round(off / 60000)} min)` : ''}`;
+    }, 1000);
+
+    // ---------- simulator ----------
+    function render() {
+      const B = sim.state();
+      $('wins').innerHTML = B.windows.map((w, i) => `
+        <div class="win ${B.focusedWindowId === w.id ? 'focused' : ''}">
+          <div class="wt"><span>Window ${i + 1}${B.focusedWindowId === w.id ? ' · focused' : ''}</span><button class="icon" data-add="${w.id}" title="New tab">＋</button></div>
+          ${w.tabs.map((t) => `<div class="tab ${w.activeTabId === t.id ? 'active' : ''}" data-tab="${t.id}" title="${esc(t.url)} (id ${t.id})">
+            <span class="t">${esc(t.title)}</span>
+            <button class="icon" data-nav="${t.id}" title="Navigate">✎</button>
+            <button class="icon" data-close="${t.id}" title="Close tab">✕</button>
+          </div>`).join('') || '<div class="faint">no tabs</div>'}
+        </div>`).join('');
+      $('leave').classList.toggle('on', B.focusedWindowId == null);
+      $('focusInfo').textContent = B.focusedWindowId == null ? 'Chrome is not focused' : '';
+      document.querySelectorAll('[data-idle]').forEach((b) => b.classList.toggle('on', b.dataset.idle === B.idle));
+    }
+    sim.hooks.onChange = () => { render(); reloadPopup(); };
+
+    $('wins').addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add]');
+      if (add) {
+        const url = prompt('URL for the new tab', 'https://jira.example.com/browse/PROJ-' + Math.floor(100 + Math.random() * 900));
+        if (url) sim.addTab(Number(add.dataset.add), url, titleFor(url));
+        return;
+      }
+      const nav = e.target.closest('[data-nav]');
+      if (nav) {
+        const url = prompt('Navigate to', 'https://');
+        if (url) sim.navigate(Number(nav.dataset.nav), url, titleFor(url));
+        return;
+      }
+      const close = e.target.closest('[data-close]');
+      if (close) return sim.closeTab(Number(close.dataset.close));
+      const tab = e.target.closest('[data-tab]');
+      if (tab) sim.focusTab(Number(tab.dataset.tab));
+    });
+    const titleFor = (url) => { try { const u = new URL(url); return `${u.pathname.split('/').filter(Boolean).pop() || u.host} – ${u.host}`; } catch { return url; } };
+
+    $('leave').onclick = () => sim.leaveChrome();
+    document.querySelectorAll('[data-idle]').forEach((b) => (b.onclick = () => sim.setIdle(b.dataset.idle)));
+    $('away').onclick = () => { sim.setIdle('idle'); window.__skip(12 * 60_000); setTimeout(() => sim.setIdle('active'), 300); };
+    $('sleep').onclick = () => { window.__skip(20 * 60_000); };
+    $('shortgap').onclick = () => { window.__skip(2 * 60_000); };
+    $('shortcut').onclick = () => { sim.command('toggle-timer'); reloadPopup(); };
+    $('restart').onclick = () => sim.restart();
+    $('reset').onclick = () => {
+      if (!confirm('Delete all preview data and reset the simulated browser?')) return;
+      const req = indexedDB.deleteDatabase('task-tracker');
+      req.onsuccess = req.onerror = req.onblocked = () => { sim.resetBrowser(); location.reload(); };
+    };
+
+    // ---------- demo data ----------
+    $('demo').onclick = async () => {
+      if (!confirm('Replace all current preview data with 3 weeks of demo data?')) return;
+      const data = buildDemo();
+      const res = await chrome.runtime.sendMessage({ cmd: 'restore', args: { data } });
+      if (res?.error) alert(res.error);
+      show('stats');
+    };
+
+    function buildDemo() {
+      const tabA = sim.ensureTab(1, 'https://jira.example.com/browse/ACME-214', 'ACME-214 API migration – Jira');
+      const tabC = sim.ensureTab(1, 'https://github.com/example/invoicing/pull/88', 'Invoicing tool #88 – GitHub');
+      const tabB = sim.ensureTab(2, 'https://linear.example.com/globex/issue/GLX-42', 'GLX-42 Dashboard redesign – Linear');
+      const mail = sim.ensureTab(1, 'https://mail.example.com/inbox', 'Inbox – Mail');
+      render();
+      const B = sim.state();
+      const winOf = (id) => B.windows.find((w) => w.tabs.some((t) => t.id === id)).id;
+      const evs = [];
+      let seq = 1;
+      const push = (ts, type, extra = {}) => evs.push({ seq: seq++, ts: Math.round(ts), type, ...extra });
+      let rnd = 7;
+      const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+      const between = (a, b) => a + r() * (b - a);
+      const M = 60_000;
+      const now = Date.now();
+      const day0 = new Date(now); day0.setHours(0, 0, 0, 0);
+      const first = day0.getTime() - 22 * 86400_000;
+      const T = { A: 't_acme', B: 't_globex', C: 't_invoice', D: 't_onboard' };
+      push(first + 8 * 3600_000, 'task_create', { taskId: T.D, name: 'Acme · onboarding' });
+      push(first + 8 * 3600_000, 'attach', { taskId: T.D, tabId: 999999, attId: 'a_d', url: 'https://jira.example.com/browse/ACME-1', title: 'ACME-1 Onboarding' });
+      push(first + 8 * 3600_000, 'task_create', { taskId: T.A, name: 'Acme · API migration' });
+      push(first + 8 * 3600_000, 'attach', { taskId: T.A, tabId: tabA, attId: 'a_a', url: 'https://jira.example.com/browse/ACME-214', title: 'ACME-214 API migration – Jira' });
+      push(first + 8 * 3600_000, 'task_create', { taskId: T.C, name: 'Internal · invoicing tool' });
+      push(first + 8 * 3600_000, 'attach', { taskId: T.C, tabId: tabC, attId: 'a_c', url: 'https://github.com/example/invoicing/pull/88', title: 'Invoicing tool #88 – GitHub' });
+      let workdays = 0;
+      for (let d = 0; d < 22; d++) {
+        const dayStart = new Date(first + d * 86400_000 + 12 * 3600_000); dayStart.setHours(0, 0, 0, 0);
+        const ds = dayStart.getTime();
+        const dow = dayStart.getDay();
+        if (dow === 0 || dow === 6) continue;
+        workdays++;
+        if (workdays === 4) { push(ds + 8 * 3600_000, 'task_create', { taskId: T.B, name: 'Globex · dashboard redesign' }); push(ds + 8 * 3600_000, 'attach', { taskId: T.B, tabId: tabB, attId: 'a_b', url: 'https://linear.example.com/globex/issue/GLX-42', title: 'GLX-42 Dashboard redesign – Linear' }); }
+        if (workdays === 6) push(ds + 8.5 * 3600_000, 'task_finish', { taskId: T.D });
+        let t = ds + between(8.8, 9.6) * 3600_000;
+        const end = ds + between(16.5, 18.2) * 3600_000;
+        const pool = workdays < 4 ? [[T.D, 999999], [T.A, tabA], [T.C, tabC]] : workdays < 6 ? [[T.D, 999999], [T.A, tabA], [T.B, tabB], [T.C, tabC]] : [[T.A, tabA], [T.A, tabA], [T.B, tabB], [T.B, tabB], [T.C, tabC]];
+        push(t, 'session_start', { sessionId: `s_demo${d}` });
+        let lunch = false;
+        while (t < end) {
+          const [task, tab] = pool[Math.floor(r() * pool.length)];
+          if (tab === 999999) push(t, 'current', { taskId: task });
+          else push(t, 'focus', { chromeFocused: true, windowId: winOf(tab), tabId: tab });
+          const chunkEnd = Math.min(end, t + between(20, 80) * M);
+          while (t < chunkEnd) {
+            t += between(6, 25) * M;
+            if (t >= chunkEnd) break;
+            const x = r();
+            if (x < 0.35) { // Discord
+              push(t, 'focus', { chromeFocused: false, windowId: null, tabId: null });
+              t += between(2, 12) * M;
+              if (tab === 999999) push(t, 'focus', { chromeFocused: true, windowId: 1, tabId: mail });
+              else push(t, 'focus', { chromeFocused: true, windowId: winOf(tab), tabId: tab });
+            } else if (x < 0.55) { // short idle (reading)
+              push(t, 'idle', { state: 'idle' });
+              t += between(1, 4) * M;
+              push(t, 'idle', { state: 'active' });
+            } else if (x < 0.65 && tab !== 999999) { // peek at mail
+              push(t, 'focus', { chromeFocused: true, windowId: winOf(mail), tabId: mail });
+              t += between(1, 5) * M;
+              push(t, 'focus', { chromeFocused: true, windowId: winOf(tab), tabId: tab });
+            }
+          }
+          t = chunkEnd;
+          if (!lunch && t > ds + 12.3 * 3600_000) {
+            lunch = true;
+            const s = t;
+            push(s, 'idle', { state: 'locked' });
+            t += between(30, 55) * M;
+            push(t, 'idle', { state: 'active' });
+            push(t, 'break', { breakId: `b_demo${d}`, start: s, end: t, kind: 'idle' });
+            if (d !== 21) push(t + 2000, 'break_resolve', { breakId: `b_demo${d}`, keep: r() < 0.15 });
+            t += 2000;
+          }
+        }
+        push(end, 'session_stop');
+      }
+      return envelope({ events: evs, edits: [], meta: {} });
+    }
+
+    render();
+    show((location.hash || '#popup').slice(1).replace(/^\/src\/(\w+)\/.*/, '$1') || 'popup');
+  </script>
+</body>
+</html>

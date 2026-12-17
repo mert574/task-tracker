@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Task Tracker settings</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../ui.css">
+  <style>
+    body { background: var(--surface); }
+    main { max-width: 640px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 24px; font-weight: 600; margin: 0 0 8px; }
+    h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+    .card { padding: 22px 0; border-top: 1px solid var(--rule); }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    label span { color: var(--steel); }
+    input[type='number'] { width: 90px; }
+    select { max-width: 280px; }
+    .help { color: var(--steel-2); font-size: 13px; margin: 6px 0 0; max-width: 64ch; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    code { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Settings</h1>
+    <div id="msg"></div>
+
+    <section class="card">
+      <h2>Tracking</h2>
+      <label><span>Timezone (day boundaries and times)</span><select id="timezone"></select></label>
+      <label><span>Idle after (seconds without input)</span><input type="number" id="idleSeconds" min="15" step="5"></label>
+      <label><span>Ask about away time longer than (minutes)</span><input type="number" id="longBreakMinutes" min="1" step="1"></label>
+      <div class="actions"><button class="primary" id="save">Save</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Backups</h2>
+      <div id="backupStatus" class="muted"></div>
+      <p class="help">Pick a folder inside your Google Drive folder (e.g. <code>~/Library/CloudStorage/GoogleDrive-…/My Drive/Task Tracker</code>) to get a second copy in the cloud. A snapshot is written every 10 minutes while a session is open, and when you stop. Snapshots older than 30 days are thinned to one per month.</p>
+      <div class="actions">
+        <button id="pickFolder">Choose folder…</button>
+        <button id="grant" hidden>Allow access again</button>
+        <button id="backupNow">Back up now</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Export and restore</h2>
+      <p class="help">Export downloads everything (raw event log, edits, settings) as one JSON file. Restore replaces all current data with a backup file. A snapshot of the current data is written to the backup folder first.</p>
+      <div class="actions">
+        <button id="export">Export all data</button>
+        <button id="restore" class="danger">Restore from file…</button>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Keyboard shortcut</h2>
+      <p class="help">Start / pause / resume: <b>Alt+Shift+P</b> by default. Change it at <code>chrome://extensions/shortcuts</code>.</p>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

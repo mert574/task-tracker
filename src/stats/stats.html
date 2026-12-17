@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker history</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="stats.css">
+</head>
+<body>
+  <header class="top">
+    <div class="nav">
+      <div class="range">
+        <button data-nav="-1" class="icon step" title="Previous" aria-label="Previous">‹</button>
+        <h1 id="rangeLabel"></h1>
+        <button data-nav="1" class="icon step" title="Next" aria-label="Next">›</button>
+        <button data-nav="0" class="link">Today</button>
+      </div>
+      <div class="switch" role="tablist" aria-label="Range">
+        <button data-view="week" role="tab">Week</button>
+        <button data-view="month" role="tab">Month</button>
+      </div>
+      <div class="tools">
+        <button id="undo" class="link">Undo</button>
+        <button id="redo" class="link">Redo</button>
+        <button id="addSession">Add session</button>
+        <button id="csvSegments">Export CSV</button>
+        <button id="csvSummary">Export summary</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="msg"></div>
+    <section id="kpis" class="figures"></section>
+    <section class="block">
+      <div class="head"><h2 id="calTitle">Days</h2><div id="legend" class="legend"></div></div>
+      <div id="calendar"></div>
+    </section>
+    <div class="two">
+      <section class="block">
+        <div class="head"><h2>Tasks</h2></div>
+        <div id="split"></div>
+      </section>
+      <section class="block">
+        <div class="head"><h2>Sessions</h2></div>
+        <div id="sessions"></div>
+      </section>
+    </div>
+    <section class="block detail" id="detailCard" hidden>
+      <div class="head"><h2 id="detailTitle">Session</h2><button id="closeDetail" class="link">Close</button></div>
+      <div id="detail"></div>
+    </section>
+  </main>
+  <div id="tip" class="tip" hidden></div>
+  <script type="module" src="stats.js"></script>
+</body>
+</html>

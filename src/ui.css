@@ -1,0 +1,98 @@
+/* Quiet instrument: graphite on cool white, numbers carry the design.
+   One signal colour (live), one alert colour (needs you). Rules instead of cards. */
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: block; src: url('fonts/barlow-400.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: block; src: url('fonts/barlow-500.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: block; src: url('fonts/barlow-600.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; font-display: block; src: url('fonts/barlow-700.woff2') format('woff2'); }
+
+:root {
+  --paper: #f7f8f7;
+  --surface: #ffffff;
+  --ink: #1c1f22;
+  --steel: #5e656c;
+  --steel-2: #9aa0a6;
+  --rule: #dde0e2;
+  --hover: #eef0f1;
+  --signal: #0b8f5b;
+  --alert: #c9342b;
+  --alert-wash: #fbeeed;
+  --focus: #1c1f22;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131517;
+    --surface: #1a1d20;
+    --ink: #e6e8ea;
+    --steel: #a1a8ae;
+    --steel-2: #6c737a;
+    --rule: #2c3135;
+    --hover: #23272b;
+    --signal: #2fbf84;
+    --alert: #f06a60;
+    --alert-wash: #2c1b1a;
+    --focus: #e6e8ea;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 14px/1.4 'Barlow', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+
+/* Buttons: text-first. One filled style for the primary action of a view. */
+button {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+button:hover:not(:disabled) { background: var(--hover); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+button.primary:hover:not(:disabled) { background: var(--ink); opacity: 0.88; }
+button.danger { color: var(--alert); }
+button.link { border: none; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; font-weight: 500; }
+button.link:hover { background: none; text-decoration-color: var(--ink); }
+button.icon { padding: 2px 6px; border: none; background: none; color: var(--steel-2); font-weight: 400; }
+button.icon:hover { color: var(--ink); background: var(--hover); }
+
+input[type='text'], input[type='number'], input[type='datetime-local'], select {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input:focus, select:focus { outline: 2px solid var(--focus); outline-offset: 0; }
+
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.muted { color: var(--steel); }
+.faint { color: var(--steel-2); }
+/* Text that needs the user. A utility, so it wins over component colours. */
+.alert-text { color: var(--alert) !important; }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Notices: a left rule, no fills except for the one that needs you. */
+.alert { padding: 8px 0 8px 12px; margin: 10px 0; border-left: 2px solid var(--steel-2); }
+.alert.warn { border-left-color: var(--ink); }
+.alert.danger { border-left-color: var(--alert); background: var(--alert-wash); padding-right: 10px; }
+.alert .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.live { background: var(--signal); }
+.dot.ring { border: 1.5px solid var(--signal); }
+.dot.off { background: var(--steel-2); }
+.dot.alert { background: var(--alert); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Task Tracker",
+  "version": "0.1.0",
+  "description": "Chess-clock style work timer that splits your time across tasks by browser tab.",
+  "minimum_chrome_version": "120",
+  "permissions": ["tabs", "idle", "alarms", "storage", "unlimitedStorage", "notifications", "offscreen"],
+  "background": { "service_worker": "src/background.js", "type": "module" },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "options_page": "src/options/options.html",
+  "commands": {
+    "toggle-timer": {
+      "suggested_key": { "default": "Alt+Shift+P", "mac": "Alt+Shift+P" },
+      "description": "Start / pause / resume the work timer"
+    }
+  }
+}
